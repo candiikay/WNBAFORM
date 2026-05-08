@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- Without a trailing slash, ./src/main.js resolves above the project folder on many hosts (e.g. GitHub Pages). -->
+    <script>
+      (function () {
+        if (location.protocol === "file:") return;
+        var p = location.pathname;
+        if (p === "/" || p.endsWith("/")) return;
+        var last = p.split("/").pop() || "";
+        if (last.indexOf(".") !== -1) return;
+        location.replace(p + "/" + location.search + location.hash);
+      })();
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#ede8e0" />
+    <link rel="icon" type="image/svg+xml" href="./icons/favicon.svg" />
+    <title>Form · WNBA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:ital,wght@0,500;1,500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div
+      id="file-protocol-banner"
+      class="file-protocol-banner"
+      role="alert"
+      hidden
+    >
+      <p class="file-protocol-banner__title">
+        This project does not run from a double‑clicked file (<code>file:///…</code>). Browsers block or break module scripts and live scores that way.
+      </p>
+      <p class="file-protocol-banner__steps">
+        In Terminal, <code>cd</code> into the <strong>project root</strong> — the folder that contains
+        <code>index.html</code> and the <code>src</code> folder — then run:
+      </p>
+      <pre class="file-protocol-banner__code"><code># Replace the path with your project folder (or: type cd , then drag the folder in)
+cd /path/to/your-project-folder
+python3 -m http.server 8080</code></pre>
+      <p class="file-protocol-banner__hint">
+        Open <strong>http://127.0.0.1:8080/</strong> in the browser. If the folder path has spaces,
+        use quotes: <code>cd "/path/with spaces/project-folder"</code>.
+      </p>
+    </div>
+    <script>
+      if (location.protocol === "file:")
+        document.getElementById("file-protocol-banner").removeAttribute("hidden");
+    </script>
+    <a href="#main-content" class="skip-link">Skip to form</a>
+    <div class="app-shell">
+      <header class="masthead">
+        <a href="./index.html" class="masthead__brand" aria-label="Home">
+          <span class="masthead__mark">Form</span>
+          <span class="masthead__edition">The week ahead</span>
+        </a>
+      </header>
+
+      <p class="week-range" id="week-label"></p>
+      <span id="main-content" tabindex="-1" class="sr-only">Weekly form</span>
+      <div class="subline">
+        <button
+          type="button"
+          id="btn-refresh"
+          class="subline__refresh"
+          aria-label="Refresh the slate"
+        >
+          ↻
+        </button>
+        <span id="streak-meta" class="streak-meta"></span>
+        <span id="progress" class="progress-pill" aria-live="polite"></span>
+      </div>
+
+      <p class="form-hint" id="form-hint" aria-hidden="true">
+        Visitor · left &nbsp;·&nbsp; Home · right
+      </p>
+
+      <div id="games-container" class="games-stack">
+        <section
+          class="pick-stage watercolor-backdrop"
+          aria-labelledby="schedule-heading"
+        >
+          <div class="watercolor-blobs" aria-hidden="true">
+            <span class="blob blob--teal"></span>
+            <span class="blob blob--slate"></span>
+            <span class="blob blob--gold"></span>
+            <span class="blob blob--rose"></span>
+            <span class="blob blob--ink"></span>
+          </div>
+          <div class="pick-stage__inner">
+            <h2 id="schedule-heading" class="sr-only">This week's matchups</h2>
+            <p id="status" class="status" role="status">Fetching the week's slate…</p>
+            <div class="ink-field-wrap">
+              <canvas
+                id="ink-field"
+                width="800"
+                height="420"
+                role="img"
+                aria-label="Your form canvas. Each band is a game—tap left for the visitor wash or right for the home wash."
+              ></canvas>
+              <p class="ink-field-label">Work each band · visitor left · home right</p>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <div class="form-narrative" role="region" aria-label="Your weekly form">
+        <div class="form-narrative__axis" aria-hidden="true"></div>
+        <footer class="cta-block">
+          <button
+            type="button"
+            class="set-action"
+            id="set-action"
+            aria-label="Seal this week's form"
+          >
+            <span class="set-action__text">Seal the week's form</span>
+          </button>
+          <button
+            type="button"
+            class="form-link"
+            id="view-form"
+            aria-label="Review your sealed form"
+            hidden
+          >
+            <span class="form-link__text">Review the week</span>
+            <span class="form-link__arrow" aria-hidden="true">↗</span>
+          </button>
+        </footer>
+      </div>
+    </div>
+
+    <dialog
+      id="preview-dialog"
+      class="preview-dialog"
+      aria-labelledby="preview-title"
+    >
+      <article class="preview">
+        <header class="preview__head">
+          <p id="preview-title" class="preview__title">The week you've sealed</p>
+          <button
+            type="button"
+            class="preview__close"
+            id="preview-close"
+            aria-label="Close"
+          >
+            <span aria-hidden="true">×</span>
+          </button>
+        </header>
+        <div class="preview__canvas-wrap">
+          <canvas
+            id="preview-canvas"
+            class="preview__canvas"
+            width="1200"
+            height="630"
+            aria-label="Exported form image"
+          ></canvas>
+        </div>
+        <footer class="preview__actions">
+          <button
+            type="button"
+            class="preview__download"
+            id="preview-download"
+            aria-label="Export form as PNG"
+          >
+            <span class="preview__download-text">Export PNG</span>
+          </button>
+          <button
+            type="button"
+            class="preview__share"
+            id="share-action"
+            aria-label="Share this week's form"
+          >
+            <span class="preview__share-text">Share</span>
+            <span class="preview__share-kicker">canvas match</span>
+          </button>
+        </footer>
+      </article>
+    </dialog>
+
+    <div
+      id="toast"
+      class="toast"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    ></div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
